@@ -48,7 +48,12 @@ jobs:
       - name: Build Debug APK
         run: |
           set -o pipefail
-          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+          chmod +x ./gradlew || true
+          if [ -f ./gradlew ]; then
+            ./gradlew :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+          else
+            gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+          fi
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
             echo "=== FAILURE SUMMARY ==="
